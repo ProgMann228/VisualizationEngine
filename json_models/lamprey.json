@@ -1,0 +1,46 @@
+{
+  "joints": [
+    {
+      "node": "Segment1",
+      "type": "revolute",
+      "axis": "Z",
+      "min": -90,
+      "max": 90
+    },
+    {
+      "node": "Segment2",
+      "type": "revolute",
+      "axis": "Z",
+      "min": -90,
+      "max": 90
+    },
+    {
+      "node": "Segment3",
+      "type": "revolute",
+      "axis": "Z",
+      "min": -90,
+      "max": 90
+    },
+    {
+      "node": "Segment4",
+      "type": "revolute",
+      "axis": "Z",
+      "min": -90,
+      "max": 90
+    },
+    {
+      "node": "Segment5",
+      "type": "revolute",
+      "axis": "Z",
+      "min": -90,
+      "max": 90
+    },
+    {
+      "node": "Segment6",
+      "type": "revolute",
+      "axis": "Z",
+      "min": -90,
+      "max": 90
+    }
+  ]
+}

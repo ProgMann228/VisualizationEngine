@@ -102,15 +102,15 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions);_CRT_SECURE_NO_WARNINGS;TINYGLTF3_ENABLE_FS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>D:\VisualizationEngine\includes;D:\VisualizationEngine\includes\glm-master\glm-master;D:\VisualizationEngine\includes\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\include;D:\VisualizationEngine\includes\glad\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>B:\repos\VisualizationEngine\includes\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\include;B:\repos\VisualizationEngine\includes\glad\include;B:\repos\VisualizationEngine\includes\glm;B:\repos\VisualizationEngine\includes</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>D:\VisualizationEngine\includes\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\lib-vc2022</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>B:\repos\VisualizationEngine\includes\glfw-3.4.bin.WIN64\glfw-3.4.bin.WIN64\lib-vc2022</AdditionalLibraryDirectories>
       <AdditionalDependencies>glfw3.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -131,8 +131,17 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\includes\glad\src\glad.c" />
+    <ClCompile Include="..\includes\tiny_gltf_v3.c" />
     <ClCompile Include="CPG.h" />
+    <ClCompile Include="GLTFLoader.cpp" />
+    <ClCompile Include="GPUMesh.cpp" />
+    <ClCompile Include="KinematicModel.cpp" />
+    <ClCompile Include="Mapping.cpp" />
+    <ClCompile Include="MappingLoader.cpp" />
+    <ClCompile Include="ModelLoader.cpp" />
     <ClCompile Include="OpenGL.cpp" />
+    <ClCompile Include="TestGLTF.cpp" />
+    <ClCompile Include="VisualModel.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="shaders\fragment.glsl" />
@@ -141,9 +150,26 @@
     <None Include="shaders\vertex_light.glsl" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\includes\glad\include\glad\glad.h" />
+    <ClInclude Include="..\includes\stb_image.h" />
+    <ClInclude Include="..\includes\tinygltf_json_c.h" />
+    <ClInclude Include="..\includes\tiny_gltf_v3.h" />
+    <ClInclude Include="Axis.h" />
     <ClInclude Include="CameraClass.h" />
-    <ClInclude Include="Lamprey.h" />
+    <ClInclude Include="GLTFLoader.h" />
+    <ClInclude Include="GPUMesh.h" />
+    <ClInclude Include="ICPG.h" />
+    <ClInclude Include="CPGOutput.h" />
+    <ClInclude Include="Joint.h" />
+    <ClInclude Include="KinematicModel.h" />
+    <ClInclude Include="KinematicNode.h" />
+    <ClInclude Include="LoadedModel.h" />
+    <ClInclude Include="Mapping.h" />
+    <ClInclude Include="MappingLoader.h" />
+    <ClInclude Include="Mesh.h" />
+    <ClInclude Include="ModelLoader.h" />
     <ClInclude Include="Shader.h" />
+    <ClInclude Include="VisualModel.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

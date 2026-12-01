@@ -1,0 +1,40 @@
+{
+  "mapping": [
+    {
+      "signal": 0,
+      "joint": "Segment1",
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    {
+      "signal": 1,
+      "joint": "Segment2",
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    {
+      "signal": 2,
+      "joint": "Segment3",
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    {
+      "signal": 3,
+      "joint": "Segment4",
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    {
+      "signal": 4,
+      "joint": "Segment5",
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    {
+      "signal": 5,
+      "joint": "Segment6",
+      "scale": 1.0,
+      "offset": 0.0
+    }
+  ]
+}

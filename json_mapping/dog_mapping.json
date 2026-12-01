@@ -1,0 +1,40 @@
+{
+  "mapping": [
+    {
+      "signal": 0,
+      "joint": "Arm1",
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    {
+      "signal": 1,
+      "joint": "Hand1",
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    {
+      "signal": 2,
+      "joint": "Arm2",
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    {
+      "signal": 3,
+      "joint": "Hand2",
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    {
+      "signal": 4,
+      "joint": "Leg1",
+      "scale": 1.0,
+      "offset": 0.0
+    },
+    {
+      "signal": 5,
+      "joint": "Leg2",
+      "scale": 1.0,
+      "offset": 0.0
+    }
+  ]
+}

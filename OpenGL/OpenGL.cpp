@@ -8,15 +8,24 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <memory>
+#include <vector>
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
+#define TINYGLTF3_ENABLE_FS
+#include "tiny_gltf_v3.h"
+#include "tinygltf_json_c.h"
+
 #include "CameraClass.h"
 #include "Shader.h"
-#include "Lamprey.h"
 #include "CPG.h"
-
+#include "Mapping.h"
+#include "GLTFLoader.h"
+#include "ModelLoader.h"
+#include "MappingLoader.h"
+#include "GPUMesh.h"
 
 Camera* camera = new Camera();
 
@@ -79,10 +88,107 @@ void do_movement()
         camera->ProcessKeyboard(DOWN, deltaTime);
 }
 
+/*
+void printHierarchy(const KinematicModel& model, int nodeId, int depth)
+{
+    const KinematicNode& node = model.getNode(nodeId);
+
+    for (int i = 0; i < depth; i++)
+        std::cout << "    ";
+
+    std::cout << "Node " << nodeId << std::endl;
+
+    for (int childId : node.getChildren())
+    {
+        printHierarchy(
+            model,
+            childId,
+            depth + 1
+        );
+    }
+}
+*/
+
 int main() {
 
-    Lamprey lamprey(10);
     CPG cpg(10);
+
+    //TECT НОВОЙ АРХИТЕКТУРЫ
+
+    ModelLoader loader;
+    MappingLoader mapping_loader;
+
+    LoadedModel loadedModel = loader.load(
+        "B:\\repos\\VisualizationEngine\\glb_models\\dog.glb",
+        "B:\\repos\\VisualizationEngine\\json_models\\dog.json"
+    );
+
+
+    KinematicModel& model = loadedModel.kinematic;
+    VisualModel& visual = loadedModel.visual;
+
+    Mapping mapping = mapping_loader.load("B:\\repos\\VisualizationEngine\\json_mapping\\dog_mapping.json", model);
+
+    CPGOutput output;
+
+    output.values = {
+        10.0f,
+        20.0f,
+        30.0f,
+        40.0f,
+        50.0f,
+        60.0f
+    };
+
+    //mapping.apply(output, model);
+
+    for (int i = 0; i < model.getJointCount(); ++i)
+    {
+        const Joint& joint = model.getJoint(i);
+
+        std::cout
+            << "Joint "
+            << i
+            << " ("
+            << joint.getName()
+            << ") = "
+            << joint.getValue()
+            << std::endl;
+    }
+
+    std::cout << "Mapping loaded: " << mapping.getEntryCount() << " entries" << std::endl;
+    std::cout << "Nodes: " << model.getNodeCount() << std::endl;
+    std::cout << "Joints: " << model.getJointCount() << std::endl;
+
+    for (int i = 0; i < model.getNodeCount(); ++i)
+    {
+        const KinematicNode& node = model.getNode(i);
+
+        std::cout
+            << "Node "
+            << node.getId()
+            << ": "
+            << node.getName()
+            << ", jointId = "
+            << node.getJointId()
+            << std::endl;
+    }
+
+    for (int i = 0; i < model.getJointCount(); ++i)
+    {
+        const Joint& joint = model.getJoint(i);
+
+        std::cout
+            << "Joint "
+            << joint.getId()
+            << ": "
+            << joint.getName()
+            << ", min = "
+            << joint.getMinValue()
+            << ", max = "
+            << joint.getMaxValue()
+            << std::endl;
+    }
     
     //initialize GLFW
     if (!glfwInit()) return -1;
@@ -113,6 +219,13 @@ int main() {
     }
 
     std::cout << "OpenGL version: " << glGetString(GL_VERSION) << std::endl;
+
+    std::vector<std::unique_ptr<GPUMesh>> gpuMeshes;
+
+    for (int i = 0; i < visual.getMeshCount(); ++i)
+    {
+        gpuMeshes.push_back(std::make_unique<GPUMesh>(visual.getMesh(i)));
+    }
 
     Shader* shader = new Shader("shaders/vertex.glsl", "shaders/fragment.glsl");
     Shader* light_shader = new Shader("shaders/vertex_light.glsl", "shaders/fragment_light.glsl");
@@ -172,17 +285,10 @@ int main() {
     -0.5f,  0.5f,  0.5f,  0.0f,  1.0f,  0.0f,
     -0.5f,  0.5f, -0.5f,  0.0f,  1.0f,  0.0f
     };
-    //индексы
-    GLuint indices[] = {  // начинаем с 0
-        0, 1, 3,  
-        1, 2, 3
-    };
+    
 
     GLuint VBO;
     glGenBuffers(1, &VBO);
-
-    GLuint EBO;
-    glGenBuffers(1, &EBO);
 
     //создаем vao
     GLuint VAO;
@@ -195,10 +301,6 @@ int main() {
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 
-    // Копируем наши индексы в буфер для OpenGL
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
-    
 
     //ТЕКСТУРЫ
     //создаем объект текстуры
@@ -248,19 +350,6 @@ int main() {
    
     //включаем проверку глубины
     glEnable(GL_DEPTH_TEST);
-
-    //glm::vec3 cubePositions[] = {
-    //    glm::vec3(0.0f,  0.0f,  0.0f),
-    //    glm::vec3(2.0f,  5.0f, -15.0f),
-    //    glm::vec3(-1.5f, -2.2f, -2.5f),
-    //    glm::vec3(-3.8f, -2.0f, -12.3f),
-    //    glm::vec3(2.4f, -0.4f, -3.5f),
-    //    glm::vec3(-1.7f,  3.0f, -7.5f),
-    //    glm::vec3(1.3f, -2.0f, -2.5f),
-    //    glm::vec3(1.5f,  2.0f, -2.5f),
-    //    glm::vec3(1.5f,  0.2f, -1.5f),
-    //    glm::vec3(-1.3f,  1.0f, -1.5f)
-    //};
     
     //считываем из шейдера объекта
     GLint modelLoc = glGetUniformLocation(shader->Program, "model");
@@ -288,6 +377,26 @@ int main() {
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), (GLvoid*)0);
     glEnableVertexAttribArray(0);
     glBindVertexArray(0);
+
+    for (int i = 0; i < model.getNodeCount(); ++i)
+    {
+        const KinematicNode& node = model.getNode(i);
+
+        glm::vec3 position = node.getLocalPosition();
+        glm::vec3 scale = node.getLocalScale();
+
+        std::cout
+            << node.getName()
+            << " | position = "
+            << position.x << ", "
+            << position.y << ", "
+            << position.z
+            << " | scale = "
+            << scale.x << ", "
+            << scale.y << ", "
+            << scale.z
+            << std::endl;
+    }
 
   //до тех пор пока не скажем GLFW остановиться
     while (!glfwWindowShouldClose(window)) {
@@ -351,42 +460,30 @@ int main() {
         glDrawArrays(GL_TRIANGLES, 0, 36);
 
 
-        //передаем матрицы объекта в шейдер
-        glUniform3f(objectColorLoc, 0.5f, 0.5f, 0.5f);
-        //// Обновляем цвет формы
-        //GLfloat timeValue = glfwGetTime();
-        //GLfloat greenValue = (sin(timeValue) / 2) + 0.5;
-        //GLint vertexColorLocation = glGetUniformLocation(shader->Program, "ourColor");
-        //glUniform4f(vertexColorLocation, 0.0f, greenValue, 0.0f, 1.0f);
+        // Обновляем мировые трансформации кинематической модели
+        model.updateTransforms();
 
-        glBindTexture(GL_TEXTURE_2D, texture);
-        glBindVertexArray(VAO);
+        // Цвет модели
+        glUniform3f(objectColorLoc, 0.5f, 0.5f, 0.5f);
+
+        for (int i = 0; i < model.getNodeCount(); ++i)
+        {
+            const KinematicNode& node = model.getNode(i);
+            glm::mat4 transform = model.getWorldTransform(i);
+            glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(transform));
+
+            int meshId = node.getMeshId();
+
+            if (meshId >= 0)
+            {
+                gpuMeshes[meshId]->draw();
+            }
+        }
 
         float time = glfwGetTime();
-
-        //вызываем апдейт и отрисовку сегментов
-        cpg.step(deltaTime);
-        lamprey.angles = cpg.getAngles();
-        lamprey.drawSegments(modelLoc);
-
-        
-        ////10 одинаковых кубов с разными мировыми координатами
-        //for (GLuint i = 0; i < 10; i++)
-        //{
-        //    //матрица модели - преобразовываем в мировые координаты
-        //    glm::mat4 model;
-        //    model = glm::translate(model, cubePositions[i]);
-        //    GLfloat angle = (GLfloat)glfwGetTime() * 50.0f;
-        //    model = glm::rotate(model, angle, glm::vec3(1.0f, 0.3f, 0.5f));
-        //    //передаем матрицу модели в шейдер
-        //    glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
-
-        //   glDrawArrays(GL_TRIANGLES, 0, 36);
-        //}
-        //lPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-        //glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-        //glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-
+      
+        static int frameCounter = 0;
+        frameCounter++;
 
         glBindVertexArray(0);
         

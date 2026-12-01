@@ -1,0 +1,46 @@
+{
+  "joints": [
+    {
+      "node": "Arm1",
+      "type": "revolute",
+      "axis": "Z",
+      "min": -90,
+      "max": 90
+    },
+    {
+      "node": "Hand1",
+      "type": "revolute",
+      "axis": "Z",
+      "min": -90,
+      "max": 90
+    },
+    {
+      "node": "Arm2",
+      "type": "revolute",
+      "axis": "Z",
+      "min": -90,
+      "max": 90
+    },
+    {
+      "node": "Hand2",
+      "type": "revolute",
+      "axis": "Z",
+      "min": -90,
+      "max": 90
+    },
+    {
+      "node": "Leg1",
+      "type": "revolute",
+      "axis": "Z",
+      "min": -90,
+      "max": 90
+    },
+    {
+      "node": "Leg2",
+      "type": "revolute",
+      "axis": "Z",
+      "min": -90,
+      "max": 90
+    }
+  ]
+}
